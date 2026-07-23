@@ -1,0 +1,12 @@
+name: CI-CD mmotors
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploiement:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
