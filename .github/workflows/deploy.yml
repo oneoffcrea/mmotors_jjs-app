@@ -10,3 +10,32 @@ jobs:
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
+        # 1. TEST
+      - name: Installer et tester
+        run: |
+          pip install -r requirements.txt
+          pytest
+
+      # 2 & 3. CONNEXION AWS, BUILD ET PUSH VERS ECR
+      - name: Connexion AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET }}
+          aws-region: eu-west-3
+
+      - name: Login ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build et push
+        run: |
+          docker build -t mmotors-app .
+          docker tag mmotors-app:latest $ECR/mmotors-app:latest
+          docker push $ECR/mmotors-app:latest
+        env:
+          ECR: 0166-0518-8332.dkr.ecr.eu-west-3.amazonaws.com
+
+      # 4. DEPLOY SUR ECS
+      - name: Déployer sur ECS
+        run: |
+          aws ecs update-service --cluster mmotors-cluster --service mmotors-service --force-new-deployment
